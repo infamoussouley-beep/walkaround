@@ -1100,6 +1100,16 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .video-preview-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);padding:24px;text-align:center}
 .video-progress{margin-top:20px}
 
+/* guides coach */
+.guides-coach{display:flex;flex-direction:column;gap:16px;margin-bottom:18px;}
+.guide-choice-row{display:flex;gap:10px;flex-wrap:wrap;}
+.guide-block{margin-top:14px;}
+.guide-list{margin:8px 0 0;padding-left:18px;color:var(--muted);line-height:1.7;}
+.guide-list li{margin:6px 0;}
+.guide-say{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;}
+.guide-done-toggle{display:inline-flex;gap:8px;align-items:center;color:var(--muted);font-size:0.9rem;}
+.guide-step.is-done{border-color:rgba(255,255,255,0.16);}
+
 /* Swipe */
 .swipe-layout{display:flex;flex-direction:column;gap:14px;max-width:760px;margin:0 auto;}
 .swipe-stage{position:relative;}

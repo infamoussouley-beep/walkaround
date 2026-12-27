@@ -725,10 +725,33 @@
     syncFromScroll();
   }
 
+  function bindScrollSpin() {
+    const shell = $('s3dShell');
+    if (!shell || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let lastP = null;
+    window.addEventListener('scroll', () => {
+      const v = view();
+      if (!v || !v.ready || shell.classList.contains('is-inside') || shell.classList.contains('is-free')) return;
+      const r = shell.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      if (r.bottom < 0 || r.top > vh) return;
+      // progress 0..1 as shell moves through viewport
+      const p = Math.max(0, Math.min(1, (vh - r.top) / (vh + r.height)));
+      if (lastP === null) { lastP = p; return; }
+      const delta = p - lastP;
+      lastP = p;
+      if (Math.abs(delta) < 0.0005) return;
+      cancelAnimationFrame(raf);
+      v.angle += delta * 360; // full 360 across scroll
+      setCamera(v);
+    }, { passive: true });
+  }
+
   function init() {
     if (started || !$('s3dShell')) return;
     started = true;
     if (window.Street3D && Street3D.ensure) Street3D.ensure();
+    bindScrollSpin();
     $('stageCards').innerHTML = CARS.map((c, i) => '<button class="stage-card" type="button" data-stage-car="' + i + '"><span class="stage-card-name">' + c.name + '</span><span class="stage-card-thumb"><img src="' + c.pic + '" alt="" loading="lazy" decoding="async"></span></button>').join('');
     dragRow($('stageCards'));
     setupCarrow();
