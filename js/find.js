@@ -137,6 +137,9 @@
     const grid = $('findGrid');
     const count = $('findCount');
     if (!grid) return;
+    if (!grid.dataset.loaded) {
+      grid.innerHTML = '<div class="skeleton-card" aria-hidden="true"></div><div class="skeleton-card" aria-hidden="true"></div><div class="skeleton-card" aria-hidden="true"></div>';
+    }
     const { all } = await getMergedListings();
     const filtered = applySearch(all);
     grid.innerHTML = '';
@@ -145,6 +148,7 @@
     } else {
       filtered.forEach(car => grid.appendChild(buildFindCard(car)));
     }
+    grid.dataset.loaded = '1';
     if (count) count.textContent = filtered.length + (filtered.length === 1 ? ' car' : ' cars');
     syncCompareBar();
   }

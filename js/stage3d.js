@@ -55,7 +55,7 @@
       pic: "https://media.sketchfab.com/models/af0249da2e374e059cae35f4f905c1ee/thumbnails/3075141c42ca462e9a1654946b296c77/f478f7d329e24378b83acd94f152e81e.jpeg" },
     { name: 'Mazda CX-5', uid: 'ea176c6ebe814be3b06641bf038f8642', by: "ItsDiyor", user: 'ItsDiyor', lic: 'by', front: -90, seat: { side: 0.03, along: -0.01, up: 0.055 },
       pic: "https://media.sketchfab.com/models/ea176c6ebe814be3b06641bf038f8642/thumbnails/26fed72e05cf4e2a8ba2ac7799e3154d/2c0ece9634594889a26fd4273fd8a1cc.jpeg" },
-    { name: 'Mercedes-Maybach GLS 600', uid: '34c4687ba8204efaa7551afea9f5689f', by: 'Black Snow', user: 'BlackSnow02', lic: 'by', front: -90, seat: { side: 0.03, along: -0.01, up: 0.06 },
+    { name: 'Mercedes-Maybach GLS 600', uid: '34c4687ba8204efaa7551afea9f5689f', by: 'Black Snow', user: 'BlackSnow02', lic: 'by', front: -90, seat: { side: 0.035, along: -0.03, up: 0.048 },
       pic: 'img/cars/26.jpg' }
   ];
   // every picker picture is taken from the 3D car itself: front, nose to the right
@@ -210,8 +210,8 @@
             v.target = t;
             api.getEnvironment((e, env) => { if (!e) v.exposure = env.exposure ?? 1; });
             v.radius = Math.hypot(p[0] - t[0], p[1] - t[1]);
-            v.dist = v.radius * 0.42;
-            v.height = v.dist * 0.2;
+            v.dist = v.radius * 0.62;
+            v.height = v.dist * 0.18;
             v.angle = CARS[i].front - 32;
             v.ready = true;
             clearTimeout(timeout);
@@ -693,8 +693,8 @@
       return;
     }
     // Start far enough to include the whole car.
-    v.dist = v.radius * 0.62;
-    v.height = v.dist * 0.2;
+    v.dist = v.radius * 0.72;
+    v.height = v.dist * 0.18;
     v.angle = CARS[i].front - 32;
     setCamera(v);
 

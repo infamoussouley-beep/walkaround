@@ -536,6 +536,7 @@
     const grid = $('carsGrid');
     const empty = $('carsEmpty');
     if (!grid) return;
+    grid.innerHTML = '<div class="skeleton-card" aria-hidden="true"></div><div class="skeleton-card" aria-hidden="true"></div>';
     let cars = [];
     try { cars = await DB.getAllCars(); } catch (e) { console.error(e); }
     grid.innerHTML = '';

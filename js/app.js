@@ -577,6 +577,13 @@
     if (window.Find && typeof window.Find.init === 'function') await window.Find.init();
     if (window.Swipe && typeof window.Swipe.init === 'function') window.Swipe.init();
 
+    // Offline message (3D needs internet)
+    const offlineBanner = $('offlineBanner');
+    const syncOffline = () => { if (offlineBanner) offlineBanner.hidden = navigator.onLine !== false; };
+    window.addEventListener('online', syncOffline);
+    window.addEventListener('offline', syncOffline);
+    syncOffline();
+
     // Open on Home
     Router.show('home');
 
