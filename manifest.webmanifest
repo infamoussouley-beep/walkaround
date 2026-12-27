@@ -1,6 +1,6 @@
 {
-  "name": "Walkaround",
-  "short_name": "Walkaround",
+  "name": "TakeItOnASpin",
+  "short_name": "TakeItOnASpin",
   "description": "Film your car, make a 360 spin, and build an honest listing. Everything stays on your device.",
   "start_url": "./index.html",
   "scope": "./",
