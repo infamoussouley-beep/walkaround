@@ -404,13 +404,38 @@
     const pad = $('s3dPad'), shell = $('s3dShell');
     let x0 = 0, y0 = 0, x = 0, y = 0, down = false, holding = false, moved = false, timer = 0;
     let lastTap = 0, lastTapX = 0, lastTapY = 0;
+    const pointers = new Map();
+    let pinchDist = 0, pinchStartDistCam = 0, pinchStartHeight = 0, pinching = false;
     const end = () => {
       clearTimeout(timer);
       down = false;
+      holding = false;
+      pinching = false;
+      pointers.clear();
       shell.classList.remove('is-holding');
       shell.style.removeProperty('--slide');
     };
+    const ptrDist = () => {
+      const a = Array.from(pointers.values());
+      if (a.length < 2) return 0;
+      return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
+    };
     pad.addEventListener('pointerdown', (e) => {
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2) {
+        const v = view();
+        pinching = true;
+        moved = true;
+        clearTimeout(timer);
+        holding = false;
+        shell.classList.remove('is-holding');
+        shell.style.removeProperty('--slide');
+        pinchDist = ptrDist();
+        if (v && v.ready) { pinchStartDistCam = v.dist; pinchStartHeight = v.height; }
+        pad.setPointerCapture(e.pointerId);
+        return;
+      }
+      if (pinching) return;
       const now = Date.now();
       const dt = now - lastTap;
       const near = Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 30;
@@ -428,8 +453,6 @@
             setCamera(v);
           } else {
             const rect = pad.getBoundingClientRect();
-            const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-            const ny = 1 - ((e.clientY - rect.top) / rect.height) * 2;
             v.savedDist = v.dist; v.savedHeight = v.height; v.zoomedIn = true;
             // Try to pick the exact 3D point; fallback to center zoom.
             const doZoom = (target) => {
@@ -481,13 +504,25 @@
       pad.setPointerCapture(e.pointerId);
       cancelAnimationFrame(raf);
       timer = setTimeout(() => {
-        if (!down || moved) return;
+        if (!down || moved || pinching) return;
         holding = true;
         shell.classList.add('is-holding');
         if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(30);
       }, 450);
     });
     pad.addEventListener('pointermove', (e) => {
+      if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinching && pointers.size >= 2) {
+        const v = view();
+        if (!v || !v.ready || shell.classList.contains('is-inside')) return;
+        const d = ptrDist();
+        if (!pinchDist || !d) return;
+        const ratio = pinchDist / d; // fingers apart => zoom in (smaller dist)
+        v.dist = clamp(pinchStartDistCam * ratio, v.radius * 0.12, v.radius * 1.2);
+        v.height = clamp(pinchStartHeight * ratio, v.dist * 0.02, v.dist * 0.95);
+        setCamera(v);
+        return;
+      }
       if (!down) return;
       const dx = e.clientX - x, dy = e.clientY - y;
       x = e.clientX; y = e.clientY;
@@ -504,12 +539,23 @@
       v.height = Math.max(v.dist * 0.02, Math.min(v.dist * 0.95, v.height + dy * v.dist * 0.004));
       setCamera(v);
     });
-    pad.addEventListener('pointerup', () => {
+    const pointerDone = (e) => {
+      pointers.delete(e.pointerId);
+      if (pinching && pointers.size < 2) {
+        pinching = false;
+        down = false;
+        clearTimeout(timer);
+        shell.classList.remove('is-holding');
+        shell.style.removeProperty('--slide');
+        return;
+      }
+      if (!down) return;
       const slide = x - x0, change = holding && Math.abs(slide) > 70;
       end();
       if (change) select(active + (slide < 0 ? 1 : -1));
-    });
-    pad.addEventListener('pointercancel', end);
+    };
+    pad.addEventListener('pointerup', pointerDone);
+    pad.addEventListener('pointercancel', pointerDone);
     pad.addEventListener('keydown', (e) => {
       const v = view(), dir = e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0;
       if (!dir || !v.ready) return;
