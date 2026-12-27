@@ -183,23 +183,44 @@
     return (t ? t + '\n\n' : '') + b;
   }
 
+  function postingBlocked() {
+    const carObj = car;
+    if (!carObj) { App.toast('Select a car first.'); return true; }
+    const missing = missingItems(carObj);
+    if (missing.length) {
+      App.toast('Finish the checklist first. ' + missing.length + ' thing(s) still needed.');
+      renderChecklist();
+      return true;
+    }
+    const truth = carObj.truth || {};
+    if (!truth.checked) {
+      App.toast('Tick "This information is true" before posting.');
+      renderChecklist();
+      return true;
+    }
+    return false;
+  }
+
   async function copyListing() {
+    if (postingBlocked()) return;
     try { await navigator.clipboard.writeText(fullListingText()); App.toast('Listing copied.'); }
     catch (e) { App.toast('Could not copy. You can select the text manually.', {type:'error'}); }
   }
 
   async function shareListing() {
+    if (postingBlocked()) return;
     const text = fullListingText();
     if (navigator.share) {
       try { await navigator.share({ title: $('listingTitle').value.trim() || 'Car listing', text }); }
       catch (e) { /* user cancelled */ }
     } else {
-      await copyListing();
-      App.toast('Sharing is not available here. The listing was copied instead.');
+      try { await navigator.clipboard.writeText(text); App.toast('Sharing is not available here. The listing was copied instead.'); }
+      catch (e) { App.toast('Could not copy. You can select the text manually.', {type:'error'}); }
     }
   }
 
   function printSheet() {
+    if (postingBlocked()) return;
     const title = esc($('listingTitle').value.trim());
     const body = esc($('listingBody').value.trim()).replace(/\n/g, '<br>');
     const w = window.open('', '_blank');
