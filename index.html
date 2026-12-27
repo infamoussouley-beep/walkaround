@@ -1225,69 +1225,11 @@
         <div class="page-head">
           <div>
             <h1 class="page-title">Guides</h1>
-            <p class="page-lead">Step by step help for selling or buying a car.</p>
+            <p class="page-lead">Step by step help for selling or buying a car. Plain words, no made-up numbers.</p>
           </div>
         </div>
         <div class="guides-layout" id="guidesRoot">
-          <div class="panel">
-            <div class="panel-head">
-              <h2 class="panel-title">What are you doing?</h2>
-              <p class="panel-sub">Pick one. You can change it any time.</p>
-            </div>
-            <div class="guide-choose">
-              <button class="btn btn-primary" id="guideChooseSell" type="button"><span class="btn-text">I am selling</span></button>
-              <button class="btn btn-ghost" id="guideChooseBuy" type="button"><span class="btn-text">I am buying</span></button>
-            </div>
-          </div>
-          <div class="panel">
-            <div class="panel-head panel-head-row">
-              <div>
-                <p class="panel-step" id="guideProgress">0 of 0 done</p>
-                <h2 class="panel-title" id="guideJourneyTitle">Selling steps</h2>
-                <p class="panel-sub" id="guideJourneySub">Open a step to see what to do.</p>
-              </div>
-            </div>
-            <div class="guide-steps" id="guideSteps"></div>
-          </div>
-          <div class="panel">
-            <div class="panel-head">
-              <h2 class="panel-title">Tools</h2>
-              <p class="panel-sub">Use these when a step asks for them.</p>
-            </div>
-            <div class="guide-tools">
-              <div class="guide-tool" id="guideToolPayment">
-                <h3 class="panel-title-sm">Monthly payment</h3>
-                <p class="field-hint">Type your numbers. This is only an estimate.</p>
-                <div class="form-grid" style="margin-top:10px;">
-                  <label class="field"><span class="field-label">Car price</span><input class="input" id="calcPrice" type="number" min="0" placeholder="15000"></label>
-                  <label class="field"><span class="field-label">Down payment</span><input class="input" id="calcDown" type="number" min="0" placeholder="2000"></label>
-                  <label class="field"><span class="field-label">Interest rate (%)</span><input class="input" id="calcRate" type="number" min="0" step="0.1" placeholder="7"></label>
-                  <label class="field"><span class="field-label">Months</span><input class="input" id="calcMonths" type="number" min="1" placeholder="60"></label>
-                  <label class="field"><span class="field-label">Insurance each month (you type it)</span><input class="input" id="calcIns" type="number" min="0" placeholder="0"></label>
-                  <label class="field"><span class="field-label">Fuel each month (you type it)</span><input class="input" id="calcFuel" type="number" min="0" placeholder="0"></label>
-                </div>
-                <div class="calc-result" id="calcResult" aria-live="polite">
-                  <p class="calc-result-label">Estimated monthly payment</p>
-                  <p class="calc-result-value" id="calcMonthly">$0 / month</p>
-                  <p class="calc-result-note" id="calcNote">Estimate only. Taxes, title, and fees change by place. Check your state DMV.</p>
-                </div>
-              </div>
-              <div class="guide-tool" id="guideToolPrice">
-                <h3 class="panel-title-sm">Price check</h3>
-                <p class="field-hint">Type 3 prices you saw for similar cars. No made-up market numbers.</p>
-                <div class="form-grid" style="margin-top:10px;">
-                  <label class="field"><span class="field-label">Price 1</span><input class="input" id="price1" type="number" min="0" placeholder="0"></label>
-                  <label class="field"><span class="field-label">Price 2</span><input class="input" id="price2" type="number" min="0" placeholder="0"></label>
-                  <label class="field"><span class="field-label">Price 3</span><input class="input" id="price3" type="number" min="0" placeholder="0"></label>
-                </div>
-                <div class="calc-result" aria-live="polite">
-                  <p class="calc-result-label">Middle price</p>
-                  <p class="calc-result-value" id="priceMid">-</p>
-                  <p class="calc-result-note" id="priceRange">Type 3 prices to see the middle and range.</p>
-                </div>
-              </div>
-            </div>
-          </div>
+          <div id="guidesCoach" class="guides-coach"></div>
         </div>
       </section>
 

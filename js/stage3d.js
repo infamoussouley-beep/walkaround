@@ -243,8 +243,14 @@
     cancelAnimationFrame(raf);
     $('s3dShell').classList.remove('is-inside');
     const insideBtn = $('s3dInside');
-    if (insideBtn) { insideBtn.classList.remove('is-active'); insideBtn.textContent = 'Sit inside'; }
+    if (insideBtn) {
+      insideBtn.classList.remove('is-active');
+      insideBtn.textContent = 'Sit inside';
+      insideBtn.hidden = !!c.noInside;
+      insideBtn.style.display = c.noInside ? 'none' : '';
+    }
     setFree(false);
+    $('stageHint').textContent = c.noInside ? 'No inside view for this car.' : 'Drag to turn. Hold, then drag to change car.';
     $('stageCarName').textContent = c.name;
     const loader = showLoader(view()?.ready ? 400 : 800);
     const token = loader.token;
