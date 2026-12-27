@@ -102,6 +102,26 @@
         </div>
         <div class="form-actions"><button class="btn btn-primary btn-compact" type="button" id="gbCalc"><span class="btn-text">Calculate</span></button></div>
         <p class="field-hint" id="gbOut" style="margin-top:12px;">Monthly payment: —</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><p class="panel-step">Tool</p><h2 class="panel-title">Test drive check</h2><p class="panel-sub">Check one thing at a time. Add a note if something is wrong.</p></div>
+        <div class="checklist">
+          ${['Cold start sounds okay','Brakes feel good','Steering feels straight','Lights and A/C work','No warning lights','No leaks or strange smells'].map((t,i)=>`<label class="check-row"><input type="checkbox" class="check-input" data-td="${i}"><span class="check-box" aria-hidden="true"></span><span class="check-text">${esc(t)}</span></label>`).join('')}
+        </div>
+        <label class="field" style="margin-top:12px;"><span class="field-label">Notes</span><textarea class="input input-area" id="guideTdNotes" rows="3" placeholder="Write any problem you saw..."></textarea></label>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><p class="panel-step">Paper</p><h2 class="panel-title">Simple bill of sale</h2><p class="panel-sub">Fill this in and print/save it. Rules are different by state, so check your state DMV.</p></div>
+        <div class="form-grid">
+          <label class="field"><span class="field-label">Seller name</span><input class="input" id="bosSeller"></label>
+          <label class="field"><span class="field-label">Buyer name</span><input class="input" id="bosBuyer"></label>
+          <label class="field"><span class="field-label">Car (year make model)</span><input class="input" id="bosCar"></label>
+          <label class="field"><span class="field-label">VIN</span><input class="input" id="bosVin"></label>
+          <label class="field"><span class="field-label">Price ($)</span><input class="input" id="bosPrice" type="number" min="0"></label>
+          <label class="field"><span class="field-label">Date</span><input class="input" id="bosDate" type="date"></label>
+        </div>
+        <div class="form-actions"><button class="btn btn-ghost btn-compact" type="button" id="bosPrint"><span class="btn-text">Print</span></button></div>
+        <p class="field-hint">This is a simple helper, not legal advice. Check your state DMV for the exact form and fees.</p>
       </div>`;
     }
     return `
@@ -160,6 +180,25 @@
       const mid = vals[Math.floor((vals.length - 1) / 2)];
       const min = vals[0], max = vals[vals.length - 1];
       if (out) out.textContent = 'Middle price: $' + mid.toLocaleString('en-US') + '. Range: $' + min.toLocaleString('en-US') + ' to $' + max.toLocaleString('en-US') + '. (From numbers you typed.)';
+    });
+    const bos = $('bosPrint');
+    if (bos) bos.addEventListener('click', () => {
+      const v = (id) => { const el=$(id); return el?el.value:''; };
+      const html = `<!doctype html><html><head><meta charset="utf-8"><title>Bill of Sale</title>
+      <style>body{font-family:Arial,sans-serif;padding:24px;color:#111}h1{font-size:24px}p{line-height:1.7} .line{margin:10px 0}</style></head><body>
+      <h1>Bill of Sale</h1>
+      <p class="line">Seller: ${esc(v('bosSeller'))}</p>
+      <p class="line">Buyer: ${esc(v('bosBuyer'))}</p>
+      <p class="line">Car: ${esc(v('bosCar'))}</p>
+      <p class="line">VIN: ${esc(v('bosVin'))}</p>
+      <p class="line">Price: $${esc(v('bosPrice'))}</p>
+      <p class="line">Date: ${esc(v('bosDate'))}</p>
+      <p class="line">Seller signature: ______________________________</p>
+      <p class="line">Buyer signature: ______________________________</p>
+      <p>Rules are different by state. Check your state DMV for the exact form and fees.</p>
+      </body></html>`;
+      const w = window.open('', '_blank');
+      if (w) { w.document.write(html); w.document.close(); w.focus(); w.print(); }
     });
   }
 
