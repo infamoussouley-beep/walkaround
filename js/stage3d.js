@@ -220,13 +220,13 @@
               autoFitCar(v, i, function () {
                 if (active !== i) return;
                 showOff();
-                hideLoaderNow(loadToken, startedAt, minMs);
+                hideLoaderNow(token, startedAt, minMs);
               });
               // fallback: if autoFit never calls back, still reveal
               setTimeout(() => {
                 if (active === i && !$('s3dShell').classList.contains('is-ready')) {
                   showOff();
-                  hideLoaderNow(loadToken, startedAt, minMs);
+                  hideLoaderNow(token, startedAt, minMs);
                 }
               }, 2500);
             }
@@ -288,6 +288,71 @@
     if (window.Street3D && Street3D.sync) Street3D.sync(eye, look, v.fov || 75);
   }
 
+  function percentile(arr, p) {
+    if (!arr.length) return 0;
+    const s = arr.slice().sort((a,b)=>a-b);
+    const i = Math.min(s.length - 1, Math.max(0, Math.floor((s.length - 1) * p)));
+    return s[i];
+  }
+
+  // Best-effort seat measurement (owner method): sample visible 3D points and compute a driver-eye point.
+  function measureSeat(v, cb) {
+    if (!v || !v.api || typeof v.api.pickFromScreen !== 'function') return cb && cb(null);
+    const W = 40, H = 24;
+    const pts = [];
+    let pending = 0, done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      if (pts.length < 20) return cb && cb(null);
+      const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]), zs = pts.map(p=>p[2]);
+      const minX = percentile(xs,0.02), maxX = percentile(xs,0.98);
+      const minY = percentile(ys,0.02), maxY = percentile(ys,0.98);
+      const minZ = percentile(zs,0.02), maxZ = percentile(zs,0.98);
+      const cx = (minX+maxX)/2, cy = (minY+maxY)/2;
+      const width = Math.max(0.001, maxX-minX);
+      const length = Math.max(0.001, maxY-minY);
+      const height = Math.max(0.001, maxZ-minZ);
+      // Driver side: use +x offset in model space as a guess; seat uses local side/along relative to front angle.
+      // Convert to our seat offset system (relative to radius/target).
+      const front = (CARS[active].front || 0) * Math.PI / 180;
+      // driver side is to the right of forward vector (approx)
+      const sideSign = 1;
+      const eyeWorld = [cx + sideSign * 0.2 * width * -Math.sin(front), cy + sideSign * 0.2 * width * Math.cos(front), minZ + 0.75 * height];
+      const t = v.target, r = v.radius || 1;
+      // Project eyeWorld into side/along/up offsets relative to target/front.
+      const dx = eyeWorld[0] - t[0];
+      const dy = eyeWorld[1] - t[1];
+      const along = (dx * Math.cos(front) + dy * Math.sin(front)) / r;
+      const side = (-dx * Math.sin(front) + dy * Math.cos(front)) / r;
+      const up = (eyeWorld[2] - t[2]) / r;
+      // Clamp to sane interior range.
+      const seat = { a: front, side: clamp(side, -0.15, 0.15), along: clamp(along, -0.25, 0.15), up: clamp(up, 0.02, 0.12) };
+      cb && cb(seat);
+    };
+    for (let gy = 0; gy < H; gy++) {
+      for (let gx = 0; gx < W; gx++) {
+        pending++;
+        const x = gx / (W - 1);
+        const y = gy / (H - 1);
+        try {
+          v.api.pickFromScreen(x, y, (err, result) => {
+            if (!err && result && result.worldPosition) {
+              const p = result.worldPosition;
+              if (Array.isArray(p) && p.length >= 3 && isFinite(p[0]) && isFinite(p[1]) && isFinite(p[2])) pts.push([p[0],p[1],p[2]]);
+            }
+            pending--;
+            if (pending === 0) finish();
+          });
+        } catch (e) {
+          pending--;
+          if (pending === 0) finish();
+        }
+      }
+    }
+    setTimeout(finish, 1200);
+  }
+
   function setInside(on) {
     const v = view();
     if (!v || !v.ready) return;
@@ -310,6 +375,17 @@
     v.api.setFov(75);
     try { v.api.setEnvironment({ exposure: (v.exposure || 1) * 2.2 }); } catch(e) {}
     lookFromSeat(v);
+    // Best-effort measurement to place eye inside the cabin (owner method). Only if no hand-tuned seat.
+    if (!c.seat) {
+      const carIndex = active;
+      measureSeat(v, (seat) => {
+        const vv = view();
+        if (!seat || !vv || !vv.ready || carIndex !== active) return;
+        if (!$('s3dShell').classList.contains('is-inside')) return;
+        vv.seat = Object.assign({}, vv.seat, seat);
+        lookFromSeat(vv);
+      });
+    }
   }
 
   // free look hands the mouse to the 3D viewer so you can zoom all the way inside

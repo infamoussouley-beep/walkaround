@@ -1,5 +1,5 @@
 /* WALKAROUND service worker - basic offline cache */
-const CACHE_NAME = 'walkaround-v20';
+const CACHE_NAME = 'walkaround-v22';
 const ASSETS = [
   './',
   './index.html',
