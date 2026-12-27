@@ -624,4 +624,38 @@
   } else {
     init();
   }
+
+  // ---- Scroll-reveal: panels and sections rise in as you scroll ----
+  (function initReveal() {
+    if (!window.IntersectionObserver) return;
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('is-visible');
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
+
+    function attachReveal(root) {
+      (root || document).querySelectorAll('.reveal, .reveal-stagger').forEach(el => {
+        // only attach if not already visible (prevents re-triggering on tab switch)
+        if (!el.classList.contains('is-visible')) obs.observe(el);
+      });
+    }
+
+    // Run on first load
+    attachReveal();
+
+    // Re-run whenever a new screen becomes active (tab switches)
+    document.addEventListener('app:screenchange', (e) => {
+      if (e.detail && e.detail.screen) {
+        const scr = document.getElementById('screen-' + e.detail.screen);
+        if (scr) setTimeout(() => attachReveal(scr), 50);
+      }
+    });
+
+    window.App.attachReveal = attachReveal;
+  })();
+
 })();

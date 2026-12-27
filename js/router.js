@@ -74,6 +74,8 @@
     onShowHandlers.forEach((fn) => {
       try { fn(name, prev, options); } catch (e) { console.error('onShow handler error', e); }
     });
+    // Fire screen change event for scroll-reveal
+    try { document.dispatchEvent(new CustomEvent('app:screenchange', { detail: { screen: name } })); } catch(e) {}
   }
 
   function back() {
